@@ -2,34 +2,36 @@
 
 from .mariadb_service import MariaDBService
 from .php_service import PhpService
-from .phpmyadmin_service import ProgressCallback
-from .phpmyadmin_service import InstallationCancelled
-from .phpmyadmin_service import PhpMyAdminService
-from .platform import get_os
-from .platform import get_architecture
-from .platform import find_executable
-from .platform import find_php
-from .platform import find_mariadb
-from .platform import find_mariadb_installer
-from .platform import get_default_data_dir
-from .process import Command
-from .process import MessageCallback
-from .process import ProcessManager
+from .phpmyadmin_service import (
+    InstallationCancelled,
+    PhpMyAdminService,
+    ProgressCallback,
+)
+from .platform import (
+    find_executable,
+    find_mariadb,
+    find_mariadb_installer,
+    find_php,
+    get_architecture,
+    get_default_data_dir,
+    get_os,
+)
+from .process import Command, MessageCallback, ProcessManager
 
 __all__ = [
-    "MariaDBService",
-    "PhpService",
-    "ProgressCallback",
+    "Command",
     "InstallationCancelled",
+    "MariaDBService",
+    "MessageCallback",
     "PhpMyAdminService",
-    "get_os",
-    "get_architecture",
+    "PhpService",
+    "ProcessManager",
+    "ProgressCallback",
     "find_executable",
-    "find_php",
     "find_mariadb",
     "find_mariadb_installer",
+    "find_php",
+    "get_architecture",
     "get_default_data_dir",
-    "Command",
-    "MessageCallback",
-    "ProcessManager",
+    "get_os",
 ]

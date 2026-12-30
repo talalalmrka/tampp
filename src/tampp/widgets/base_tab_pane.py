@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import re
 
-from textual.app import ComposeResult
 from textual.content import ContentType
+from textual.css.query import NoMatches
 from textual.widget import Widget
-from textual.widgets import TabPane, Label
+from textual.widgets import Label, TabPane
 
+from tampp.messages import ServerStatusChanged
 from tampp.modals import AlertModal
 from tampp.models import ServerStatus
-from tampp.screens import DirectoryTreeScreen, CodeEditorScreen, PhpIniScreen, LogScreen
-from tampp.utils import open_url, css_classes, query_selector_one
-from tampp.widgets.list_group_item import ListGroupItem
+from tampp.screens import CodeEditorScreen, DirectoryTreeScreen, LogScreen
+from tampp.utils import css_classes, open_url, edit_file
+from tampp.widgets.list_group_item import ListGroupItem, ListGroupItemVariant
 from tampp.widgets.pre import Pre
 
 
@@ -136,30 +137,31 @@ class BaseTabPane(TabPane):
 
     def edit_file(self, item: ListGroupItem) -> None:
         if not item.description:
+            self.notify("Item description not found", severity="error")
             return
 
-        CodeEditorScreen.open(
+        edit_file(
             self.app,
             path=item.description,
         )
 
+        # CodeEditorScreen.open(
+        #     self.app,
+        #     path=item.description,
+        # )
+
     def show_alert(self, item: ListGroupItem) -> None:
         AlertModal.show(
             self.app,
-            # message=str(item.description or "N/A"),
-            # message=[
-            #     query_selector_one(item, "#item-info"),
-            #     query_selector_one(item, "#item-description"),
-            # ],
             message=[
-                Label(item.description),
-                Label(item.info),
+                Label(item.description, classes="text-accent"),
+                Label(item.info, classes="text-muted"),
             ],
             title=item.label,
             variant=item.variant,
         )
 
-    def dd(self, item: ListGroupItem) -> Mone:
+    def dd(self, item: ListGroupItem) -> None:
         AlertModal.show(
             self.app,
             message=Pre(item),

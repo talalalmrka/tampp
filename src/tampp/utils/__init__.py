@@ -10,11 +10,11 @@ from .system import str_title
 from .system import get_os
 from .system import open_url
 from .system import open_path
-from .system import css_classess
 from .system import css_classes
 from .system import str_slug
 from .system import query_selector
 from .system import query_selector_one
+from .system import edit_file
 from .toast import Severity
 from .toast import Toast
 
@@ -29,11 +29,11 @@ __all__ = [
     "get_os",
     "open_url",
     "open_path",
-    "css_classess",
     "css_classes",
     "str_slug",
     "query_selector",
     "query_selector_one",
+    "edit_file",
     "Severity",
     "Toast",
 ]

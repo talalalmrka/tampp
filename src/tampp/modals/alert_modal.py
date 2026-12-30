@@ -5,7 +5,7 @@ from textual import on
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widget import Widget
-from textual.widgets import Button, Label
+from textual.widgets import Button, Label, Static
 
 from tampp.modals.modal import Modal, ModalDialog
 
@@ -96,7 +96,7 @@ class AlertModal(Modal):
             with Vertical(classes="modal-body"):
                 for item in self.message:
                     if isinstance(item, str):
-                        yield Label(item, classes="alert-message")
+                        yield Static(item, classes="alert-message")
                     elif isinstance(item, Widget):
                         yield item
                     else:

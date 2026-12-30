@@ -5,20 +5,17 @@ from typing import Any, Callable
 
 from textual.app import App, ComposeResult
 from textual.containers import Grid, Vertical
-from textual.css.query import NoMatches
 from textual.widgets import (
     Button,
     Footer,
     Header,
     TabPane,
-    Static,
-    TabbedContent,
-    Label,
 )
 
 from tampp.messages import ServerStatusChanged
-from tampp.models import ServerStatus
-from tampp.services import MariaDBService, PhpService, PhpMyAdminService
+from tampp.modals import AlertModal
+from tampp.models import SelectOption, ServerStatus
+from tampp.services import MariaDBService, PhpMyAdminService, PhpService
 from tampp.tabs import (
     TabAbout,
     TabLog,
@@ -28,16 +25,13 @@ from tampp.tabs import (
     TabSettings,
     TabWidgets,
 )
-from tampp.utils import Toast, str_title, query_selector_one, query_selector
-from tampp.widgets import BaseTabbedContent, BaseTabPane, Card, StatusCard
-
-
-SelectOptions = list[tuple[str, str]]
+from tampp.utils import Toast, query_selector_one
+from tampp.widgets import BaseTabbedContent, Card, StatusCard
 
 
 class TamppApp(App):
     # CSS_PATH = "styles/app.tcss"
-    CSS_PATH = [
+    CSS_PATH = [  # noqa: RUF012
         "styles/app.tcss",
         "styles/background.tcss",
         "styles/border.tcss",
@@ -46,7 +40,7 @@ class TamppApp(App):
         "styles/position.tcss",
         "styles/sizes.tcss",
     ]
-    BINDINGS = [
+    BINDINGS = [  # noqa: RUF012
         ("q", "quit", "Quit"),
         ("s", "start_all", "Start all"),
         ("x", "stop_all", "Stop all"),
@@ -113,6 +107,10 @@ class TamppApp(App):
         self.refresh_services()
         self.set_interval(5, self.refresh_services)
 
+    def on_unmount(self) -> None:
+        """Release application services."""
+        self.php.close()
+
     def _status_card(self, service: str) -> StatusCard | None:
         return query_selector_one(self, f"#{service}-status-card", StatusCard)
 
@@ -134,40 +132,11 @@ class TamppApp(App):
         tabs = self.main_tabs
         return tabs.get_panes() if tabs is not None else []
 
-    # def _get_tabs(self) -> list[TabPane]:
-    #     """Return the mounted main tab panes."""
-    #     try:
-    #         tabs = self.query_one("#main-tabs", BaseTabbedContent)
-    #     except NoMatches:
-    #         return []
-
-    #     return list(tabs.query(TabPane))
-
-    # def _get_tab_select_options(self) -> SelectOptions:
-    #     """Build options for the tab selector."""
-    #     options: SelectOptions = []
-
-    #     for pane in self._get_tabs():
-    #         if not pane.id:
-    #             continue
-
-    #         label = str(getattr(pane, "title", "") or str_title(pane.id))
-    #         options.append((label, pane.id))
-
-    #     return options
-
     @property
-    def select_options(self) -> SelectOptions:
+    def select_options(self) -> SelectOption:
         tabs = self.main_tabs
 
         return tabs.get_pane_select_options() if tabs is not None else []
-
-    # def _get_tab(self, tab_id: str) -> TabPane | None:
-    #     """Return a mounted tab by its ID."""
-    #     return next(
-    #         (tab for tab in self._get_tabs() if tab.id == tab_id),
-    #         None,
-    #     )
 
     def _get_service(self, name: str) -> Any:
         if name == "php":
@@ -204,14 +173,20 @@ class TamppApp(App):
                 operation,
             )
         except Exception as exc:
-            Toast.error(
+            AlertModal.show(
                 self,
-                {
-                    "service": name,
-                    "error": str(exc),
-                },
-                title="Service Error",
+                message=str(exc),
+                variant="error",
             )
+            # Toast.error(
+            #     self,
+            #     {
+            #         "service": name,
+            #         "error": str(exc),
+            #     },
+            #     timeout=10,
+            #     title="Service Error",
+            # )
         finally:
             self._busy_services.discard(name)
             self._get_service(name).refresh_status()

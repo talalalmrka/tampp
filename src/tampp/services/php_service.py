@@ -6,9 +6,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 
 from pathlib import Path
-from typing import List, Optional
 
 from tampp.config import settings
 from tampp.core import Collection
@@ -19,16 +19,24 @@ from tampp.services.process import MessageCallback, ProcessManager
 class PhpService:
     """Manage the PHP built-in development server."""
 
+    WATCH_INTERVAL = 1.0
+
     def __init__(
         self,
-        post_message: Optional[MessageCallback] = None,
+        post_message: MessageCallback | None = None,
     ) -> None:
-        self.config_dir = settings.CONFIG_DIR / "php"
+        self.config_dir = settings.config_dir / "php"
         self.config_dir.mkdir(parents=True, exist_ok=True)
 
         self.pid_file = self.config_dir / "process.pid"
         self.log_file = self.config_dir / "server.log"
         self.router_file = self.config_dir / "router.php"
+
+        self._settings_watch_stop = threading.Event()
+        self._settings_watch_thread: threading.Thread | None = None
+
+        self._settings_snapshot: str | None = None
+        self._restart_lock = threading.Lock()
 
         self._install_router_sample()
 
@@ -39,6 +47,9 @@ class PhpService:
             service="php",
             post_message=post_message,
         )
+
+        # Start watching immediately, even when PHP is stopped.
+        self._start_settings_watcher()
 
     # ---------------------------------------------------------
     # Settings
@@ -58,6 +69,10 @@ class PhpService:
             return int(settings.get("php.port") or 8000)
         except (TypeError, ValueError):
             return 8000
+
+    @property
+    def router_enabled(self) -> bool:
+        return bool(settings.get("php.router_enabled", True))
 
     @property
     def document_root(self) -> Path:
@@ -120,9 +135,11 @@ class PhpService:
 
     @property
     def address(self) -> str:
-        address = f"{self.host}"
+        address = self.host
+
         if self.port and self.port != 80:
             address += f":{self.port}"
+
         return address
 
     @property
@@ -151,7 +168,7 @@ class PhpService:
     # ---------------------------------------------------------
 
     @property
-    def command(self) -> Optional[str]:
+    def command(self) -> str | None:
         """Return the PHP executable path."""
         return self._find_php()
 
@@ -161,7 +178,7 @@ class PhpService:
         return self.command is not None
 
     @staticmethod
-    def _find_php() -> Optional[str]:
+    def _find_php() -> str | None:
         """Find PHP executable across supported platforms."""
         executable = "php.exe" if os.name == "nt" else "php"
 
@@ -170,7 +187,7 @@ class PhpService:
         if found:
             return str(Path(found).resolve())
 
-        candidates = []
+        candidates: list[Path] = []
         prefix = os.getenv("PREFIX")
 
         if prefix:
@@ -215,7 +232,7 @@ class PhpService:
     # ---------------------------------------------------------
 
     @property
-    def version(self) -> Optional[str]:
+    def version(self) -> str | None:
         """Return installed PHP version."""
         command = self.command
 
@@ -270,8 +287,8 @@ class PhpService:
             return ""
 
     @property
-    def ini_path(self) -> Optional[Path]:
-        """Return loaded PHP INI file path."""
+    def default_ini_path(self) -> Path | None:
+        """Return the default PHP INI file path detected by PHP."""
         match = re.search(
             r"Loaded Configuration File:\s*(.+)",
             self.configs,
@@ -280,12 +297,24 @@ class PhpService:
         if not match:
             return None
 
-        value = match.group(1).strip()
-
+        value = match.group(1).strip().strip("\"'")
         if value.lower() == "(none)":
             return None
+        return Path(value).expanduser().resolve()
 
-        return Path(value).expanduser()
+    @property
+    def ini_path(self) -> Path | None:
+        """Return configured PHP INI path or the default detected path."""
+        value = settings.get("php.ini")
+        if value:
+            value = str(value).strip().strip("\"'")
+            if value:
+                path = Path(value).expanduser()
+
+                if not path.is_absolute():
+                    path = self.document_root / path
+                return path.resolve()
+        return self.default_ini_path
 
     @property
     def ini_all(self) -> Collection:
@@ -333,18 +362,37 @@ class PhpService:
         return Path(__file__).resolve().parent.parent / "data" / "php" / "router.php"
 
     def _install_router_sample(self) -> None:
-        """Install router sample without overwriting user changes."""
-        if self.router_file.is_file():
-            return
-
+        """Install bundled router if the managed copy is missing."""
         sample = self._get_router_sample()
 
         if not sample.is_file():
             raise FileNotFoundError(f"Bundled PHP router sample not found: {sample}")
 
-        shutil.copy2(sample, self.router_file)
+        if not self.router_file.is_file():
+            self._sync_router_sample(force=True)
 
-    def _resolve_router(self, value: Optional[str]) -> Path:
+    def _sync_router_sample(self, force: bool = False) -> bool:
+        """Synchronize bundled router with the configuration directory."""
+        sample = self._get_router_sample()
+
+        if not sample.is_file():
+            raise FileNotFoundError(f"Bundled PHP router sample not found: {sample}")
+
+        if not force and self.router_file.is_file():
+            if sample.read_bytes() == self.router_file.read_bytes():
+                return False
+
+        temporary_file = self.router_file.with_name(f".{self.router_file.name}.tmp")
+
+        try:
+            shutil.copy2(sample, temporary_file)
+            temporary_file.replace(self.router_file)
+        finally:
+            temporary_file.unlink(missing_ok=True)
+
+        return True
+
+    def _resolve_router(self, value: str | None) -> Path:
         """Resolve configured router path."""
         if not value or str(value).strip().lower() == "default":
             return self.router_file.resolve()
@@ -373,10 +421,109 @@ class PhpService:
         return path.resolve()
 
     # ---------------------------------------------------------
+    # Settings watcher
+    # ---------------------------------------------------------
+
+    def _get_settings_snapshot(self) -> str:
+        """Return a stable snapshot of PHP settings."""
+        keys = (
+            "host",
+            "port",
+            "document_root",
+            "dashboard_path",
+            "phpmyadmin_path",
+            "temp_path",
+            "ini",
+            "router",
+            "router_enabled",
+            "auto_start",
+            "ssl",
+        )
+
+        snapshot = {key: settings.get(f"php.{key}") for key in keys}
+
+        return json.dumps(
+            snapshot,
+            sort_keys=True,
+            default=str,
+        )
+
+    def _watch_settings(self, stop_event: threading.Event) -> None:
+        """Watch PHP settings and bundled router changes."""
+        while not stop_event.wait(self.WATCH_INTERVAL):
+            try:
+                current_snapshot = self._get_settings_snapshot()
+
+                settings_changed = (
+                    self._settings_snapshot is not None
+                    and current_snapshot != self._settings_snapshot
+                )
+
+                # Router synchronization is independent of router_enabled.
+                router_changed = self._sync_router_sample()
+
+                # Update snapshot even when PHP is stopped.
+                self._settings_snapshot = current_snapshot
+
+                if not self.is_running():
+                    continue
+
+                # Settings always affect the running server.
+                # Router changes affect it only when the managed router is used.
+                managed_router_is_active = (
+                    self.router_enabled and self.router == self.router_file.resolve()
+                )
+
+                if settings_changed or (router_changed and managed_router_is_active):
+                    self._restart_from_watcher()
+
+            except (OSError, ValueError, TypeError):
+                continue
+
+    def _start_settings_watcher(self) -> None:
+        """Start watching PHP settings and the bundled router."""
+        if self._settings_watch_thread and self._settings_watch_thread.is_alive():
+            return
+
+        self._settings_snapshot = self._get_settings_snapshot()
+        self._settings_watch_stop = threading.Event()
+
+        self._settings_watch_thread = threading.Thread(
+            target=self._watch_settings,
+            args=(self._settings_watch_stop,),
+            name="php-settings-watcher",
+            daemon=True,
+        )
+
+        self._settings_watch_thread.start()
+
+    def _stop_settings_watcher(self) -> None:
+        """Stop the PHP settings watcher."""
+        self._settings_watch_stop.set()
+
+        thread = self._settings_watch_thread
+
+        if thread and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout=2)
+
+        self._settings_watch_thread = None
+
+    def _restart_from_watcher(self) -> None:
+        """Restart PHP after detecting relevant changes."""
+        with self._restart_lock:
+            if not self.is_running():
+                return
+
+            if not self.process.stop(timeout=15):
+                return
+
+            self.start()
+
+    # ---------------------------------------------------------
     # Server command
     # ---------------------------------------------------------
 
-    def build_command(self) -> List[str]:
+    def build_command(self) -> list[str]:
         """Build PHP built-in server command."""
         command = self.command
 
@@ -384,7 +531,6 @@ class PhpService:
             raise RuntimeError("PHP executable was not found.")
 
         document_root = self.document_root
-        router = self.router
 
         if not document_root.is_dir():
             raise NotADirectoryError(f"Document root does not exist: {document_root}")
@@ -392,21 +538,37 @@ class PhpService:
         if not 1 <= self.port <= 65535:
             raise ValueError(f"Invalid PHP server port: {self.port}")
 
-        if not router.is_file():
-            raise FileNotFoundError(f"PHP router file does not exist: {router}")
+        args = [command]
 
-        return [
-            command,
-            "-S",
-            self.address,
-            "-t",
-            str(document_root),
-            str(router),
-        ]
+        ini_file = self.ini_path
+        if ini_file:
+            if not ini_file.is_file():
+                raise FileNotFoundError(f"PHP INI file does not exist: {ini_file}")
+            args.extend(["-c", str(ini_file)])
+
+        args.extend(
+            [
+                "-S",
+                self.address,
+                "-t",
+                str(document_root),
+            ]
+        )
+
+        if self.router_enabled:
+            router = self.router
+
+            if not router.is_file():
+                raise FileNotFoundError(f"PHP router file does not exist: {router}")
+
+            args.append(str(router))
+
+        return args
 
     # ---------------------------------------------------------
     # Status
     # ---------------------------------------------------------
+
     @property
     def status(self) -> ServerStatus:
         """Return current PHP server status."""
@@ -417,7 +579,7 @@ class PhpService:
         return self.process.is_running()
 
     @property
-    def pid(self) -> Optional[int]:
+    def pid(self) -> int | None:
         """Return managed process PID."""
         return self.process.pid
 
@@ -435,6 +597,9 @@ class PhpService:
             self.refresh_status()
             return True
 
+        # Always synchronize before starting.
+        self._sync_router_sample()
+
         command = self.build_command()
 
         self.process.start(
@@ -445,7 +610,7 @@ class PhpService:
         return self.is_running()
 
     def stop(self, timeout: int = 15) -> bool:
-        """Stop PHP server process."""
+        """Stop PHP server without stopping the settings watcher."""
         return self.process.stop(timeout=timeout)
 
     def restart(self, timeout: int = 15) -> bool:
@@ -454,6 +619,10 @@ class PhpService:
             return False
 
         return self.start()
+
+    def close(self) -> None:
+        """Release background resources when the application exits."""
+        self._stop_settings_watcher()
 
     # ---------------------------------------------------------
     # Waiting
@@ -475,7 +644,7 @@ class PhpService:
     # Logs
     # ---------------------------------------------------------
 
-    def logs(self, lines: int = 100) -> List[str]:
+    def logs(self, lines: int = 100) -> list[str]:
         """Return recent PHP server log lines."""
         return self.process.logs(lines=lines)
 

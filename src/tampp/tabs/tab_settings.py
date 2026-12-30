@@ -1,25 +1,21 @@
-from pathlib import Path
-
 from rich.pretty import Pretty
 from textual.app import ComposeResult
 from textual.containers import VerticalScroll
-from textual.widgets import Static, TabPane
-from textual_fspicker import Filters
+from textual.widgets import Static
 
 from tampp.config import settings
 
 # from tampp.containers import Card
-from tampp.modals import confirm, DebugDumpModal
-from tampp.screens import CodeEditorScreen
+from tampp.modals import confirm
 from tampp.widgets import (
     BaseTabPane,
     Card,
+    PathPref,
     PrefsGroup,
     PrefsItem,
     SelectPref,
     SwitchPref,
     TextPref,
-    PathPref,
 )
 
 
@@ -116,7 +112,7 @@ class TabSettings(BaseTabPane):
 
                 yield PathPref(
                     "php.router",
-                    label="Router",
+                    label="Router path",
                     description="PHP server router script.",
                     type="file",
                     options=PathPref.PickerOptions(
@@ -126,6 +122,11 @@ class TabSettings(BaseTabPane):
                             "phtml",
                         ),
                     ),
+                )
+
+                yield SwitchPref(
+                    "php.router_enabled",
+                    label="Enable router",
                 )
 
                 yield SwitchPref(
@@ -187,19 +188,6 @@ class TabSettings(BaseTabPane):
 
         self.query_one("#settings-defaults", Static).update(Pretty(settings._defaults))
 
-    # def reset_settings(self, pref: PrefsItem) -> None:
-    #     """Restore default settings."""
-
-    #     settings.reset(save=True)
-    #     self.refresh_prefs()
-
-    #     self.notify("Settings restored to defaults.")
-
-    def edit_settings(self, pref: PrefsItem) -> None:
-        """Open the settings file editor."""
-
-        self.app.push_screen(CodeEditorScreen(SETTINGS_FILE))
-
     def reset_settings(self, pref: PrefsItem) -> None:
         """Ask for confirmation before restoring default settings."""
         confirm(
@@ -212,9 +200,9 @@ class TabSettings(BaseTabPane):
             ),
             confirm_label="Reset",
             cancel_label="Cancel",
-            callback=lambda result: self.apply_settings_reset()
-            if result is True
-            else None,
+            callback=lambda result: (
+                self.apply_settings_reset() if result is True else None
+            ),
         )
 
     def apply_settings_reset(self) -> None:

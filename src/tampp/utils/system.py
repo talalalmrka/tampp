@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import os
-import re
 import platform
+import re
 import shutil
 import subprocess
 import webbrowser
 from pathlib import Path
-from urllib.parse import urlparse
 from typing import Any
+from urllib.parse import urlparse
 
+from textual.app import App
 from textual.css.query import (
     DOMQuery,
     InvalidQueryFormat,
@@ -22,7 +23,6 @@ from textual.widget import Widget
 
 def str_title(value: str) -> str:
     """Convert an identifier slug into a human-readable title."""
-    # Normalize common ID separators before title-casing.
     return value.replace("-", " ").replace("_", " ").strip().title()
 
 
@@ -177,14 +177,6 @@ def open_path(path: str | Path) -> bool:
     return False
 
 
-def css_classess(*values: Any) -> str:
-    classes = list()
-    for value in values:
-        if value is not None and value not in classes:
-            classes.append(value)
-    return " ".join(classes)
-
-
 def css_classes(*args: Any) -> str:
     """Compile unique CSS classes from strings, sequences, and conditional mappings."""
     result: list[str] = []
@@ -251,3 +243,35 @@ def query_selector_one(
         return node.query_one(selector, expect_type)
     except (InvalidQueryFormat, NoMatches, WrongType):
         return None
+
+
+def edit_file(app: App, path: str | Path) -> None:
+    """Open a file in Cursor, VS Code, or the built-in editor."""
+
+    path = Path(path).expanduser().resolve()
+
+    if not path.is_file():
+        app.notify(
+            f"Cannot edit: '{path}' is not a file.",
+            title="Invalid File",
+            severity="warning",
+        )
+        return
+
+    for editor in ("cursor", "code"):
+        executable = shutil.which(editor)
+
+        if executable:
+            try:
+                subprocess.Popen(
+                    [executable, "--reuse-window", str(path)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+                return
+            except OSError:
+                continue
+    from tampp.screens.code_editor_screen import CodeEditorScreen
+
+    CodeEditorScreen.open(app, path=path)

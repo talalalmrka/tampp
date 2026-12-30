@@ -6,13 +6,11 @@ import tarfile
 import tempfile
 import threading
 import urllib.request
-
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable
 
 from tampp.config import settings
 from tampp.models import InstallStatus
-
 
 ProgressCallback = Callable[[InstallStatus, float, str], None]
 
@@ -24,13 +22,13 @@ class InstallationCancelled(Exception):
 class PhpMyAdminService:
     """Manage a local phpMyAdmin installation."""
 
-    # DOWNLOAD_URL = (
-    #     "https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.tar.gz"
-    # )
-    DOWNLOAD_URL = "http://localhost:8080/phpMyAdmin-latest-all-languages.tar.gz"
+    DOWNLOAD_URL = (
+        "https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.tar.gz"
+    )
+    # DOWNLOAD_URL = "http://localhost:8080/phpMyAdmin-latest-all-languages.tar.gz"
     CHUNK_SIZE = 64 * 1024
 
-    def __init__(self, config_dir: Optional[Path] = None) -> None:
+    def __init__(self, config_dir: Path | None = None) -> None:
         self.config_dir = Path(config_dir or settings.config_dir).expanduser().resolve()
 
         self.install_dir = self.config_dir / "phpmyadmin"
@@ -43,7 +41,7 @@ class PhpMyAdminService:
         return (self.install_dir / "index.php").is_file()
 
     @property
-    def version(self) -> Optional[str]:
+    def version(self) -> str | None:
         if not self.installed:
             return None
 
@@ -58,8 +56,8 @@ class PhpMyAdminService:
 
     def install(
         self,
-        on_progress: Optional[ProgressCallback] = None,
-        cancel_event: Optional[threading.Event] = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_event: threading.Event | None = None,
     ) -> str:
         """Install or replace phpMyAdmin after staging the new release."""
 
@@ -82,7 +80,7 @@ class PhpMyAdminService:
 
     def _install(
         self,
-        on_progress: Optional[ProgressCallback],
+        on_progress: ProgressCallback | None,
         cancel_event: threading.Event,
     ) -> str:
         def check_cancelled() -> None:
