@@ -1,0 +1,109 @@
+/* styles/spacing.tcss */
+
+/* Padding: all sides */
+.p-0 {
+    padding: 0;
+}
+.p-1 {
+    padding: 1;
+}
+
+/* Padding: horizontal */
+.px-0 {
+    padding-left: 0;
+    padding-right: 0;
+}
+.px-1 {
+    padding-left: 1;
+    padding-right: 1;
+}
+
+/* Padding: vertical */
+.py-0 {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.py-1 {
+    padding-top: 1;
+    padding-bottom: 1;
+}
+
+/* Padding: individual sides */
+.pt-0 {
+    padding-top: 0;
+}
+.pt-1 {
+    padding-top: 1;
+}
+.pr-0 {
+    padding-right: 0;
+}
+.pr-1 {
+    padding-right: 1;
+}
+.pb-0 {
+    padding-bottom: 0;
+}
+.pb-1 {
+    padding-bottom: 1;
+}
+.pl-0 {
+    padding-left: 0;
+}
+.pl-1 {
+    padding-left: 1;
+}
+
+/* Margin: all sides */
+.m-0 {
+    margin: 0;
+}
+.m-1 {
+    margin: 1;
+}
+
+/* Margin: horizontal */
+.mx-0 {
+    margin-left: 0;
+    margin-right: 0;
+}
+.mx-1 {
+    margin-left: 1;
+    margin-right: 1;
+}
+
+/* Margin: vertical */
+.my-0 {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.my-1 {
+    margin-top: 1;
+    margin-bottom: 1;
+}
+
+/* Margin: individual sides */
+.mt-0 {
+    margin-top: 0;
+}
+.mt-1 {
+    margin-top: 1;
+}
+.mr-0 {
+    margin-right: 0;
+}
+.mr-1 {
+    margin-right: 1;
+}
+.mb-0 {
+    margin-bottom: 0;
+}
+.mb-1 {
+    margin-bottom: 1;
+}
+.ml-0 {
+    margin-left: 0;
+}
+.ml-1 {
+    margin-left: 1;
+}

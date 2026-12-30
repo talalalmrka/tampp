@@ -1,0 +1,73 @@
+/* styles/sizes.tcss */
+
+/* Width */
+
+.w-full {
+    width: 100%;
+}
+.w-auto {
+    width: auto;
+}
+.w-1fr {
+    width: 1fr;
+}
+.w-2fr {
+    width: 2fr;
+}
+.w-3fr {
+    width: 3fr;
+}
+.w-0 {
+    width: 0;
+}
+
+/* Height */
+
+.h-full {
+    height: 100%;
+}
+.h-auto {
+    height: auto;
+}
+.h-1fr {
+    height: 1fr;
+}
+.h-2fr {
+    height: 2fr;
+}
+.h-3fr {
+    height: 3fr;
+}
+.h-0 {
+    height: 0;
+}
+
+/* Minimum width */
+
+.min-w-0 {
+    min-width: 0;
+}
+.min-w-full {
+    min-width: 100%;
+}
+
+/* Maximum width */
+
+.max-w-full {
+    max-width: 100%;
+}
+
+/* Minimum height */
+
+.min-h-0 {
+    min-height: 0;
+}
+.min-h-full {
+    min-height: 100%;
+}
+
+/* Maximum height */
+
+.max-h-full {
+    max-height: 100%;
+}

@@ -1,0 +1,78 @@
+/* Text colors */
+
+.text-primary {
+    color: $primary;
+}
+.text-secondary {
+    color: $secondary;
+}
+.text-accent {
+    color: $accent;
+}
+.text-foreground {
+    color: $foreground;
+}
+.text-muted {
+    color: $text-muted;
+}
+.text-success {
+    color: $success;
+}
+.text-warning {
+    color: $warning;
+}
+.text-error {
+    color: $error;
+}
+.text-background {
+    color: $background;
+}
+.text-surface {
+    color: $surface;
+}
+.text-panel {
+    color: $panel;
+}
+
+/* Text styles */
+
+.text-bold {
+    text-style: bold;
+}
+.text-italic {
+    text-style: italic;
+}
+.text-underline {
+    text-style: underline;
+}
+.text-strike {
+    text-style: strike;
+}
+.text-dim {
+    text-style: dim;
+}
+.text-reverse {
+    text-style: reverse;
+}
+.text-normal {
+    text-style: none;
+}
+
+.text-bold-italic {
+    text-style: bold italic;
+}
+.text-bold-underline {
+    text-style: bold underline;
+}
+
+/* Text alignment */
+
+.text-left {
+    text-align: left;
+}
+.text-center {
+    text-align: center;
+}
+.text-right {
+    text-align: right;
+}

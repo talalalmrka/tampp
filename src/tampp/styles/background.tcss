@@ -1,0 +1,41 @@
+/* Background utilities */
+
+.bg-transparent {
+    background: transparent;
+}
+
+.bg-primary {
+    background: $primary;
+}
+
+.bg-secondary {
+    background: $secondary;
+}
+
+.bg-accent {
+    background: $accent;
+}
+
+.bg-background {
+    background: $background;
+}
+
+.bg-surface {
+    background: $surface;
+}
+
+.bg-panel {
+    background: $panel;
+}
+
+.bg-success {
+    background: $success;
+}
+
+.bg-warning {
+    background: $warning;
+}
+
+.bg-error {
+    background: $error;
+}

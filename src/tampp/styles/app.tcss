@@ -1,0 +1,623 @@
+$info: #3498db;
+Screen {
+    background: $background;
+    layout: vertical;
+}
+
+Header {
+    background: $primary;
+    padding: 1;
+    height: auto;
+    text-style: bold;
+    color: $text;
+}
+
+Header .header-title {
+    width: 100%;
+    height: auto;
+    text-style: bold;
+}
+
+/*.dock-top {
+    dock: top;
+}
+
+.dock-bottom {
+    dock: bottom;
+}
+
+.h-full {
+    height: 100%;
+}
+
+.h-auto {
+    height: auto;
+}
+
+.h-1fr {
+    height: 1fr;
+}
+
+.w-full {
+    width: 100%;
+}
+
+.w-auto {
+    width: auto;
+}
+
+.w-1fr {
+    width: 1fr;
+}
+
+.p-0 {
+    padding: 0;
+}
+
+.p-1 {
+    padding: 1;
+}
+
+.pt-0 {
+    padding-top: 0;
+}
+
+.pt-1 {
+    padding-top: 1;
+}
+
+.pl-0 {
+    padding-left: 0;
+}
+
+.pl-1 {
+    padding-left: 1;
+}
+
+.pr-0 {
+    padding-right: 0;
+}
+
+.pr-1 {
+    padding-right: 1;
+}
+
+.pb-0 {
+    padding-bottom: 0;
+}
+
+.pb-1 {
+    padding-bottom: 1;
+}
+
+.m-0 {
+    margin: 0;
+}
+
+.m-1 {
+    margin: 1;
+}
+
+.mt-0 {
+    margin-top: 0;
+}
+
+.mt-1 {
+    margin-top: 1;
+}
+
+.ml-0 {
+    margin-left: 0;
+}
+
+.ml-1 {
+    margin-left: 1;
+}
+
+.mr-0 {
+    margin-right: 0;
+}
+
+.mr-1 {
+    margin-right: 1;
+}
+
+.mb-0 {
+    margin-bottom: 0;
+}
+
+.mb-1 {
+    margin-bottom: 1;
+}
+
+.hidden {
+    display: none;
+}
+.border {
+    border: solid;
+}
+.border-dashed {
+    border: dashed;
+}
+
+.border-none {
+    border: none;
+}
+*/
+Pre,
+.pre {
+    width: 1fr;
+    height: auto;
+    padding: 1 2;
+    background: $surface;
+    border: round $panel;
+    color: $text;
+    overflow-x: auto;
+}
+.app-header {
+    height: auto;
+    dock: top;
+}
+.status-container {
+    width: 100%;
+    height: auto;
+    padding: 1;
+    background: $surface;
+    margin: 1;
+}
+
+.status-grid {
+    width: 100%;
+    height: auto;
+    grid-size: 2 1;
+    grid-gutter: 2;
+    grid-rows: auto;
+    align: left top;
+    /*margin-bottom: 1;*/
+}
+
+StatusCard,
+.status-card {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 1 1;
+    background: $panel-darken-1;
+    border: round $panel-lighten-2;
+
+    .status-card-title {
+        text-style: bold;
+        margin: 0 0;
+    }
+
+    .status-card-indicator {
+        margin: 0 0;
+    }
+
+    &.on {
+        color: $text-success;
+        border: round $success;
+    }
+
+    &.pending {
+        color: $text-warning;
+        border: round $warning;
+    }
+
+    &.off {
+        color: $text-error;
+        border: round $error;
+    }
+}
+
+/*.status-card-indicator {
+    margin: 0 0;
+}
+
+.status-card.on {
+    background: #166534;
+    color: #22c55e;
+    border: #166534;
+}
+
+.status-off {
+    background: #991b1b;
+    border: #991b1b;
+    color: #ef4444;
+}
+
+.status-pending {
+    background: #9a3412;
+    border: #9a3412;
+    color: #f97316;
+}*/
+.status-btn {
+    width: 100%;
+}
+
+.main-container {
+    width: 100%;
+    height: 1fr;
+    padding: 1;
+    background: $surface;
+    margin: 1;
+}
+
+Card.main-content,
+.card.main-content {
+    width: 100%;
+    height: 1fr;
+    margin-top: 1;
+}
+
+.settings-path-nav {
+    background: $accent;
+    padding: 1;
+    margin-bottom: 1;
+}
+
+Card,
+.card {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    margin-bottom: 1;
+    background: $panel-darken-1;
+    border: round $panel-lighten-2;
+    border-title-color: $text;
+    border-title-style: bold;
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.modal {
+    background: transparent;
+    border: dashed red;
+}
+
+.modal-overlay {
+    width: 100%;
+    height: 100%;
+    align: center middle;
+    background: $background 60%;
+}
+
+.modal-dialog {
+    width: 60;
+    max-width: 90%;
+    height: auto;
+    padding: 0;
+    background: $panel-darken-1;
+    border: round $panel-lighten-2;
+    border-title-color: $text-primary;
+    border-title-style: bold;
+}
+
+.alert-modal {
+    &.success {
+        .modal-dialog {
+            border: round $success;
+            border-title-color: $text-success;
+        }
+    }
+    &.info {
+        .modal-dialog {
+            border: round $info;
+            border-title-color: $info;
+        }
+    }
+    &.warning {
+        .modal-dialog {
+            border: round $warning;
+            border-title-color: $text-warning;
+        }
+    }
+    &.error {
+        .modal-dialog {
+            border: round $error;
+            border-title-color: $text-error;
+        }
+    }
+}
+
+.modal-body {
+    width: 100%;
+    height: auto;
+    padding: 1;
+}
+
+.modal-footer {
+    width: 100%;
+    height: auto;
+    padding-left: 1;
+    padding-right: 1;
+    border-top: $panel-lighten-2;
+    grid-gutter: 2;
+    align: left top;
+}
+
+.select-options {
+    width: 100%;
+    height: auto;
+}
+
+.select-option-content {
+    width: 1fr;
+    height: 3;
+    padding: 0 2;
+    align: left middle;
+}
+
+.select-option-label {
+    width: 1fr;
+    height: 1fr;
+    content-align: left middle;
+}
+
+.select-option-indicator {
+    width: 3;
+    height: 1fr;
+    content-align: center middle;
+    /*color: $success;*/
+}
+
+.code-editor-container {
+    height: 1fr;
+    padding: 0 1;
+}
+
+.code-editor-path {
+    width: 100%;
+    height: auto;
+    padding: 0 1;
+    background: $surface;
+    margin: 1 0;
+}
+
+.code-editor-textarea {
+    height: 1fr;
+}
+
+.code-editor-actions {
+    layout: grid;
+    width: 100%;
+    height: auto;
+    grid-size: 2;
+    grid-columns: 1fr auto;
+    margin: 1 0;
+    content-align: center middle;
+}
+
+.code-editor-actions .buttons-container {
+    layout: grid;
+    width: 100%;
+    height: auto;
+    grid-size: 2;
+    grid-gutter: 1;
+    grid-columns: auto;
+}
+
+.code-editor-status {
+    height: 100%;
+    padding: 0 1;
+    color: $text-muted;
+    content-align: center middle;
+}
+
+.list-group {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    margin-bottom: 1;
+    background: $panel-darken-1;
+    border: round $panel-lighten-2;
+    border-title-color: $text-primary;
+    border-title-style: bold;
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.list-group-item {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 1;
+    background: transparent;
+    border-bottom: solid $panel-lighten-2;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    .item-wrapper {
+        width: 100%;
+        height: auto;
+    }
+
+    .item-content {
+        width: 1fr;
+        height: auto;
+        margin-right: 1;
+    }
+
+    .item-label {
+        width: 100%;
+        height: auto;
+        text-style: bold;
+    }
+
+    .item-description {
+        width: 100%;
+        height: auto;
+        color: $text-accent;
+    }
+
+    .item-info {
+        width: 100%;
+        height: auto;
+        color: $text-muted;
+    }
+
+    .item-arrow-container {
+        width: auto;
+        height: 100%;
+        align: center middle;
+        padding-left: 1;
+        padding-right: 1;
+        display: none;
+    }
+
+    .item-arrow {
+        width: auto;
+        height: auto;
+        color: $text-muted;
+    }
+
+    .item-switch-container {
+        width: auto;
+        height: 100%;
+        margin-right: 1;
+        align: center middle;
+    }
+
+    .item-switch {
+        width: auto;
+        height: auto;
+        border: none;
+        padding: 0;
+
+        .switch--slider {
+            color: $text-muted;
+            background: $panel-darken-2;
+        }
+
+        &.-on {
+            .switch--slider {
+                color: $success;
+            }
+        }
+    }
+
+    &.has-arrow {
+        .item-arrow-container {
+            display: block;
+        }
+    }
+
+    &.success {
+        .item-label,
+        .item-arrow {
+            color: $text-success;
+        }
+    }
+
+    &.primary {
+        .item-label,
+        .item-arrow {
+            color: $text-primary;
+        }
+    }
+
+    &.warning {
+        .item-label,
+        .item-arrow {
+            color: $text-warning;
+        }
+    }
+
+    &.info {
+        .item-label,
+        .item-arrow {
+            color: $info;
+        }
+    }
+
+    &.error {
+        .item-label,
+        .item-arrow {
+            color: $text-error;
+        }
+    }
+}
+
+#clock {
+    width: auto;
+}
+
+#php-ini-container {
+    height: 1fr;
+    padding: 1 2;
+}
+
+.section-label {
+    height: 1;
+    color: $text-muted;
+    margin-bottom: 1;
+}
+
+#ini-path-row {
+    height: 3;
+    margin-bottom: 1;
+    align: center middle;
+}
+
+#ini-path-label {
+    width: 12;
+}
+
+#ini-path {
+    width: 1fr;
+}
+
+#php-ini-info {
+    height: 1;
+    margin-bottom: 1;
+    color: $text-muted;
+}
+
+#ini-search {
+    margin-bottom: 1;
+}
+
+#php-ini-list {
+    height: 1fr;
+    border: round $primary;
+}
+
+#php-ini-list ListItem {
+    height: 3;
+    padding: 0 1;
+}
+
+.ini-row {
+    height: 3;
+    align: center middle;
+}
+
+.ini-name {
+    width: 1fr;
+    content-align: left middle;
+}
+
+.ini-value {
+    width: 1fr;
+}
+
+.empty-message {
+    padding: 2;
+    color: $text-muted;
+}
+
+.wrapper {
+    height: 1fr;
+}
+
+ProgressBar {
+    width: 100%;
+}
+
+Bar {
+    width: 1fr;
+}

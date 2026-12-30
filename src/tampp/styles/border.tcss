@@ -1,0 +1,212 @@
+/* styles/borders.tcss */
+
+/* Default border color */
+
+$border-color: $panel-lighten-1;
+
+/* Default border styles */
+
+.border,
+.border-solid {
+    border: solid $border-color;
+}
+
+.border-round {
+    border: round $border-color;
+}
+.border-double {
+    border: double $border-color;
+}
+.border-dashed {
+    border: dashed $border-color;
+}
+.border-heavy {
+    border: heavy $border-color;
+}
+.border-none {
+    border: none;
+}
+
+/* Solid borders */
+
+.border-primary,
+.border-solid-primary {
+    border: solid $primary;
+}
+
+.border-secondary,
+.border-solid-secondary {
+    border: solid $secondary;
+}
+
+.border-accent,
+.border-solid-accent {
+    border: solid $accent;
+}
+
+.border-success,
+.border-solid-success {
+    border: solid $success;
+}
+
+.border-warning,
+.border-solid-warning {
+    border: solid $warning;
+}
+
+.border-error,
+.border-solid-error {
+    border: solid $error;
+}
+
+.border-foreground,
+.border-solid-foreground {
+    border: solid $foreground;
+}
+
+.border-background,
+.border-solid-background {
+    border: solid $background;
+}
+
+.border-surface,
+.border-solid-surface {
+    border: solid $surface;
+}
+
+.border-panel,
+.border-solid-panel {
+    border: solid $panel;
+}
+
+/* Rounded borders */
+
+.border-round-primary {
+    border: round $primary;
+}
+.border-round-secondary {
+    border: round $secondary;
+}
+.border-round-accent {
+    border: round $accent;
+}
+.border-round-success {
+    border: round $success;
+}
+.border-round-warning {
+    border: round $warning;
+}
+.border-round-error {
+    border: round $error;
+}
+.border-round-foreground {
+    border: round $foreground;
+}
+.border-round-background {
+    border: round $background;
+}
+.border-round-surface {
+    border: round $surface;
+}
+.border-round-panel {
+    border: round $panel;
+}
+
+/* Double borders */
+
+.border-double-primary {
+    border: double $primary;
+}
+.border-double-secondary {
+    border: double $secondary;
+}
+.border-double-accent {
+    border: double $accent;
+}
+.border-double-success {
+    border: double $success;
+}
+.border-double-warning {
+    border: double $warning;
+}
+.border-double-error {
+    border: double $error;
+}
+.border-double-foreground {
+    border: double $foreground;
+}
+.border-double-background {
+    border: double $background;
+}
+.border-double-surface {
+    border: double $surface;
+}
+.border-double-panel {
+    border: double $panel;
+}
+
+/* Dashed borders */
+
+.border-dashed-primary {
+    border: dashed $primary;
+}
+.border-dashed-secondary {
+    border: dashed $secondary;
+}
+.border-dashed-accent {
+    border: dashed $accent;
+}
+.border-dashed-success {
+    border: dashed $success;
+}
+.border-dashed-warning {
+    border: dashed $warning;
+}
+.border-dashed-error {
+    border: dashed $error;
+}
+.border-dashed-foreground {
+    border: dashed $foreground;
+}
+.border-dashed-background {
+    border: dashed $background;
+}
+.border-dashed-surface {
+    border: dashed $surface;
+}
+.border-dashed-panel {
+    border: dashed $panel;
+}
+
+/* Heavy borders */
+
+.border-heavy-primary {
+    border: heavy $primary;
+}
+.border-heavy-secondary {
+    border: heavy $secondary;
+}
+.border-heavy-accent {
+    border: heavy $accent;
+}
+.border-heavy-success {
+    border: heavy $success;
+}
+.border-heavy-warning {
+    border: heavy $warning;
+}
+.border-heavy-error {
+    border: heavy $error;
+}
+.border-heavy-foreground {
+    border: heavy $foreground;
+}
+.border-heavy-background {
+    border: heavy $background;
+}
+.border-heavy-surface {
+    border: heavy $surface;
+}
+.border-heavy-panel {
+    border: heavy $panel;
+}

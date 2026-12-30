@@ -1,0 +1,79 @@
+/* styles/positioning.tcss */
+
+/* Position */
+
+.absolute {
+    position: absolute;
+}
+.relative {
+    position: relative;
+}
+
+/* Display */
+
+.block {
+    display: block;
+}
+.hidden {
+    display: none;
+}
+
+/* Dock */
+
+.dock-top {
+    dock: top;
+}
+.dock-right {
+    dock: right;
+}
+.dock-bottom {
+    dock: bottom;
+}
+.dock-left {
+    dock: left;
+}
+
+/* Offset reset */
+
+.offset-0 {
+    offset: 0 0;
+}
+
+/* Horizontal offsets */
+
+.offset-x-0 {
+    offset: 0 0;
+}
+.offset-x-1 {
+    offset: 1 0;
+}
+.offset-x-negative-1 {
+    offset: -1 0;
+}
+
+/* Vertical offsets */
+
+.offset-y-0 {
+    offset: 0 0;
+}
+.offset-y-1 {
+    offset: 0 1;
+}
+.offset-y-negative-1 {
+    offset: 0 -1;
+}
+
+/* Combined offsets: x y */
+
+.offset-1-1 {
+    offset: 1 1;
+}
+.offset-1-negative-1 {
+    offset: 1 -1;
+}
+.offset-negative-1-1 {
+    offset: -1 1;
+}
+.offset-negative-1-negative-1 {
+    offset: -1 -1;
+}
